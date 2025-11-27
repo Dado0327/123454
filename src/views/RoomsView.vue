@@ -68,6 +68,14 @@ function applyTags(tags) {
   showTagModal.value = false
   fetchRooms()
 }
+
+watch(rooms, () => {
+  console.log("📌 RoomsView rooms (정확한 필드 확인):")
+  rooms.value.forEach((r, i) => {
+    console.log(`${i}번 → main_image_url:`, r.main_image_url, " / type:", r.type, " / name:", r.name)
+  })
+})
+
 </script>
 
 <template>

@@ -1,4 +1,6 @@
 <script setup>
+import { getImage } from '@/utils/getImage'
+
 const props = defineProps({
   room: {
     type: Object,
@@ -6,7 +8,6 @@ const props = defineProps({
   }
 })
 
-// public/images/default-hotel.jpg 에 기본 이미지 파일 넣어줘!
 const defaultImage = '/accommodations/default-hotel.png'
 </script>
 
@@ -18,10 +19,10 @@ const defaultImage = '/accommodations/default-hotel.png'
 
     <!-- 숙소 이미지 -->
     <img
-      :src="props.room.main_image_url || defaultImage"
+      :src="getImage(props.room)"
       alt="숙소 이미지"
       class="w-full h-40 object-cover bg-gray-100"
-      @error="e => (e.target.src = defaultImage)"
+      @error="e => (console.log('❌ 이미지 로딩 실패:', getImage(props.room)), e.target.src = defaultImage)"
     />
 
     <!-- 숙소 내용 -->

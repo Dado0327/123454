@@ -25,7 +25,7 @@
       </div>
     </div>
 
-    <!-- 🔥 추천 숙소 (예약 많은 순) -->
+    <!-- 추천 숙소 (예약 많은 순) -->
     <header class="mt-12">
       <h2 class="text-2xl font-bold mb-2">🔥 추천 숙소 (예약 많은 순)</h2>
       <p class="text-gray-500">많은 사람들이 선택한 인기 숙소를 만나보세요.</p>
@@ -39,7 +39,7 @@
       추천할 숙소가 없습니다.
     </div>
 
-    <!-- ⭐ 추천 숙소 리스트 -->
+    <!-- 추천 숙소 리스트 -->
     <div v-else class="space-y-6">
       <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
         <div
@@ -53,13 +53,11 @@
           </div>
 
           <div class="p-4 space-y-2">
-            <!-- ⭐ 이름 수정됨 -->
             <h3 class="lux-title">{{ item.name }}</h3>
 
             <p class="text-sm text-gray-600">지역: {{ item.region_city }}</p>
             <p class="text-orange-600 font-semibold">최저가 {{ item.min_price.toLocaleString() }}원</p>
 
-            <!-- ⭐ 예약수 수정됨 -->
             <p class="text-sm text-gray-500">🔥 예약 {{ item.count }}건</p>
 
             <router-link
@@ -72,7 +70,7 @@
         </div>
       </div>
 
-      <!-- ⭐ 더 보기 -->
+      <!-- 더 보기 -->
       <div class="text-center mt-4" v-if="visibleCount < 8">
         <button
           @click="loadMore"
@@ -129,11 +127,53 @@
 </template>
 
 <script setup>
+import { getRandomDummyImage } from '@/utils/dummyImages'
 import { ref, onMounted } from 'vue'
 import { fetchAccommodations, fetchPopularAccommodations } from '../services/accommodation'
 
 // Hero 이미지
 import heroImage from '@/assets/images/HeroSectionimg.jpg'
+
+const typeMap = {
+  "한옥" : "hanok",
+  "펜션" : "pension",
+  "글램핑" : "glamping",
+  "풀빌라" : "poolvilla",
+  "호텔" : "hotel"
+}
+
+function getImage(item) {
+  const rawType = item.type || "호텔"
+  const typeKey = typeMap[rawType] || "hotel"
+
+  const url = item.main_image_url || item.image_url
+
+  console.log("🔍 [DEBUG]", item.name, "→ DB URL:", url)
+
+  // 1) 아예 값이 없으면 → 타입별 더미 이미지
+  if (!url || url.trim() === "") {
+    return getRandomDummyImage(typeKey)
+  }
+
+  // 2) Unsplash 랜덤 주소(더미용)면 → 우리 더미 이미지로 교체
+  if (url.includes("unsplash.com")) {
+    return getRandomDummyImage(typeKey)
+  }
+
+  // 3) http(s)로 시작하는 진짜 외부 URL이면 그대로 사용
+  if (url.startsWith("http://") || url.startsWith("https://")) {
+    return url
+  }
+
+  // 4) 프론트 public 폴더에 있는 실제 숙소 이미지 (/accommodations/...)
+  if (url.startsWith("/accommodations/")) {
+    return url 
+  }
+
+  // 5) 혹시 이상한 값이면 안전하게 더미로
+  return getRandomDummyImage(typeKey)
+}
+
 
 const accommodations = ref([])
 const loading = ref(true)
@@ -168,13 +208,6 @@ function resetHero() {
   textStyle.value = { transform: 'translate(0, 0)' }
 }
 
-const defaultImg =
-  "https://images.unsplash.com/photo-1502673530728-f79b4cab31b1?auto=format&fit=crop&w=800&q=80"
-
-function getImage(item) {
-  return item.main_image_url || item.image_url || defaultImg
-}
-
 function shuffle(array) {
   return array
     .map(v => ({ v, sort: Math.random() }))
@@ -201,7 +234,6 @@ onMounted(async () => {
 </script>
 
 <style scoped>
-/* (기존 스타일 그대로 포함) */
 
 .lux-card {
   @apply rounded-2xl bg-white border border-gray-100 transition-all duration-300;

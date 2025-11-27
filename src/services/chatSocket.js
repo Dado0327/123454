@@ -44,10 +44,10 @@ export function joinRoom(roomId) {
 // =========================
 //     메시지 전송
 // =========================
-export function sendMessage(roomId, content , senderId) {
+export function sendMessage(roomId, senderId, content) {
   socket.emit("sendMessage", {
     roomId,
-    content,
-    senderId
+    senderId,
+    content
   });
 }

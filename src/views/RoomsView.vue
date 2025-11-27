@@ -2,26 +2,29 @@
 import { ref, watch, onMounted } from 'vue'
 import api from '../services/api.js'
 import RoomCard from '../components/room/RoomCard.vue'
+import TagModal from '../components/TagModal.vue'
 
 /* =============================
-   🔧 상태 변수
+   상태 변수
 ============================= */
 const filter = ref({ type: '', tag: '' })
 const rooms = ref([])
 const searchKeyword = ref('')
 const searchQuery = ref('')
+const showTagModal = ref(false)
+const selectedTags = ref([])
 
 /* =============================
-   📌 숙소 목록 불러오기
+   숙소 목록 불러오기
 ============================= */
 async function fetchRooms() {
   try {
     const params = {
       type: filter.value.type || '',
-      tag: filter.value.tag || '',
+      tags: selectedTags.value.join(','),
       keyword: searchQuery.value || '',
       page: 1,
-      limit: 20
+      limit: 15
     }
 
     const { data } = await api.get('/accommodations', { params })
@@ -33,7 +36,7 @@ async function fetchRooms() {
 }
 
 /* =============================
-   🔍 검색 실행
+   검색 실행
 ============================= */
 function runSearch() {
   searchQuery.value = searchKeyword.value.trim()
@@ -41,7 +44,7 @@ function runSearch() {
 }
 
 /* =============================
-   🔄 필터 + 검색 초기화
+   필터 + 검색 초기화
 ============================= */
 function resetFilter() {
   filter.value = { type: '', tag: '' }
@@ -59,12 +62,18 @@ watch(filter, fetchRooms, { deep: true })
    첫 로딩 시 전체 숙소 가져오기
 ============================= */
 onMounted(fetchRooms)
+
+function applyTags(tags) {
+  selectedTags.value = tags
+  showTagModal.value = false
+  fetchRooms()
+}
 </script>
 
 <template>
 <section class="container mt-6 space-y-6">
 
-  <!-- 🔍 검색바 -->
+  <!-- 검색바 -->
   <div class="flex justify-center w-full">
     <div class="flex w-full max-w-xl gap-2">
       <input
@@ -84,7 +93,7 @@ onMounted(fetchRooms)
     </div>
   </div>
 
-  <!-- 📌 C 스타일: 균등 3열 드롭다운 + 버튼 -->
+  <!-- 드롭다운 + 버튼 -->
   <div class="grid grid-cols-3 gap-4 mb-2 mt-1">
 
     <!-- 숙소 유형 -->
@@ -95,29 +104,46 @@ onMounted(fetchRooms)
       >
         <option value="">숙소 유형</option>
         <option value="호텔">호텔</option>
-        <option value="리조트/콘도">리조트·콘도</option>
-        <option value="펜션/풀빌라">펜션·풀빌라</option>
-        <option value="게스트하우스">게스트하우스</option>
+        <option value="한옥">한옥</option>
+        <option value="풀빌라">풀빌라</option>
+        <option value="글램핑">글램핑</option>
+        <option value="펜션">펜션</option>
       </select>
 
       <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none">▼</span>
     </div>
 
-    <!-- 태그 -->
-    <div class="relative">
-      <select
-        v-model="filter.tag"
-        class="appearance-none w-full px-4 py-2 rounded-xl border border-gray-300 bg-white shadow-sm cursor-pointer text-gray-700 focus:ring-2 focus:ring-orange-300"
-      >
-        <option value="">태그</option>
-        <option value="스파">스파</option>
-        <option value="조식 포함">조식 포함</option>
-        <option value="주차 가능">주차 가능</option>
-        <option value="반려동물">반려동물</option>
-      </select>
+   <!-- 태그 선택 -->
+<div class="relative">
 
-      <span class="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 pointer-events-none">▼</span>
-    </div>
+  <!-- 모달 열기 버튼 -->
+  <button
+    class="w-full px-4 py-2 rounded-xl border border-gray-300 bg-white shadow-sm hover:bg-gray-50 cursor-pointer"
+    @click="showTagModal = true"
+  >
+    태그 선택
+  </button>
+
+  <!-- 선택된 태그 뱃지 -->
+  <div v-if="selectedTags.length > 0" class="flex gap-2 mt-2 flex-wrap">
+    <span
+      v-for="tag in selectedTags"
+      :key="tag"
+      class="px-3 py-1 bg-orange-100 text-orange-600 rounded-xl text-sm"
+    >
+      {{ tag }}
+    </span>
+  </div>
+</div>
+
+<!-- 태그 선택 모달 컴포넌트 -->
+<TagModal
+  v-if="showTagModal"
+  :defaultSelected="selectedTags"
+  @apply="applyTags"
+  @close="showTagModal = false"
+/>
+
 
     <!-- 필터 초기화 -->
     <button 
@@ -128,7 +154,7 @@ onMounted(fetchRooms)
     </button>
   </div>
 
-  <!-- 📌 숙소 카드 목록 -->
+  <!-- 숙소 카드 목록 -->
   <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
     <RoomCard 
       v-for="r in rooms"

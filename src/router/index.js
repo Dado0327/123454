@@ -24,7 +24,6 @@ const MyFavoritesView = () => import('../views/mypage/MyFavoritesView.vue')
 const MyRecentView = () => import('../views/mypage/MyRecentView.vue')
 
 // ===== 채팅 =====
-const ChatListView = () => import('../views/ChatListView.vue')
 const ChatRoomView = () => import('../views/ChatRoomView.vue')
 
 const router = createRouter({
@@ -66,12 +65,7 @@ const router = createRouter({
     },
 
     // ===== 채팅 =====
-    {
-      path: '/chat',
-      name: 'chat-list',
-      component: ChatListView,
-      meta: { requiresAuth: true }
-    },
+
     {
       path: '/chat/:roomId',
       name: 'chat-room',

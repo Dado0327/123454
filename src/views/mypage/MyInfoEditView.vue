@@ -32,6 +32,16 @@
         />
       </div>
 
+         <div>
+        <label class="font-semibold block mb-1">닉네임</label>
+        <input
+          v-model="form.nickname"
+          type="text"
+          class="input w-full border rounded-lg px-3 py-2"
+        />
+      </div>
+
+
       <!-- 저장 버튼 -->
       <button
         class="w-full bg-blue-600 text-white py-2 rounded-lg hover:bg-blue-700 transition"
@@ -49,7 +59,7 @@
 </template>
 
 <script setup>
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 import api from '../../services/api'
 import { useRouter } from 'vue-router'
 
@@ -58,8 +68,10 @@ const router = useRouter()
 const loading = ref(true)
 const form = ref({
   name: '',
-  phone: ''
+  phone: '',
+  nickname: ''
 })
+
 const message = ref('')
 
 // 기존 정보 불러오기
@@ -76,18 +88,27 @@ onMounted(async () => {
 })
 
 // 정보 수정 요청
+
+const phonePattern=/^010-\d{4}-\d{4}$/ 
+
 const submitForm = async () => {
+  // 전화번호가 비어있지 않은데 형식이 틀리면 막기
+  if (form.value.phone && !phonePattern.test(form.value.phone)) {
+    alert('전화번호는 010-0000-0000 형식으로 입력해주세요.')
+    return
+  }
   try {
     const res = await api.put('/me', {
       name: form.value.name,
-      phone: form.value.phone
+      phone: form.value.phone,
+      nickname: form.value.nickname
     })
 
     message.value = res.data.message
 
     // 1초 뒤 내정보 화면으로 이동
     setTimeout(() => {
-      router.push('/mypage/info')
+      router.push('/mypage')
     }, 1000)
 
   } catch (err) {
@@ -95,4 +116,25 @@ const submitForm = async () => {
     message.value = '수정에 실패했습니다.'
   }
 }
+
+function formatPhone(value) {
+  if(!value) return ''
+  
+  // 숫자만 추출
+  value = value.replace(/[^0-9]/g, '')
+
+  // 010으로 시작하는 11자리
+  if (value.length === 11 && value.startsWith("010")) {
+    return value.replace(/(\d{3})(\d{4})(\d{4})/, "$1-$2-$3")
+  }
+
+  return value
+}
+
+watch (
+  () => form.value.phone,
+  (newVal) => {
+    form.value.phone = formatPhone(newVal)
+  }
+)
 </script>

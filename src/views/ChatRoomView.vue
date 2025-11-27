@@ -2,9 +2,9 @@
   <section class="container max-w-3xl mx-auto py-6 h-[calc(100vh-80px)] flex flex-col">
 
     <!-- 상단 헤더 -->
-    <header class="flex items-center gap-3 border-b pb-3 mb-4">
-      <button @click="router.back()" class="text-2xl">←</button>
-      <h2 class="text-xl font-semibold">{{ roomTitle }}</h2>
+    <header class="flex items-center border-b pb-3 mb-4">
+      <button @click="router.back()" class="text-2xl">← </button>
+      <h2 class="text-xl font-semibold ml-2">{{ roomTitle }}</h2>
     </header>
 
     <!-- 메시지 목록 -->
@@ -16,7 +16,7 @@
         v-for="msg in messages"
         :key="msg._id"
         :message="msg"
-        :mine="msg.senderId === currentUserId"
+        :mine="String(msg.senderId) === String(currentUserId)"
       />
     </div>
 
@@ -47,7 +47,8 @@ const accommodationId = Number(route.query.accommodationId); // 단체방일 때
 
 /* 메시지, 유저 */
 const messages = ref([]);
-const currentUserId = localStorage.getItem("userEmail") || localStorage.getItem("userId");
+const user = JSON.parse(localStorage.getItem("user"));
+const currentUserId = user?.userId;  // 숫자 ID 사용
 
 /* 제목 */
 const roomTitle = ref("채팅방");
@@ -79,26 +80,40 @@ onMounted(async () => {
     console.error("❌ RoomMember 등록 실패:", err);
   }
 
-  /* ======================================================
+/* ======================================================
      1) 채팅방 정보 → 제목 설정
-  ====================================================== */
-  const roomInfo = await fetchRoomInfo(roomId);
+====================================================== */
+const roomInfo = await fetchRoomInfo(roomId);
 
-  if (roomInfo.isDM === true) {
-    // DM 상대 찾기
-    const targetId = roomInfo.participants.find(id => id !== currentUserId);
+// ⭐ 백엔드 오타 accomodationId 대응
+const accId = roomInfo.accomodationId || roomInfo.accommodationId;
 
-    if (targetId) {
-      const userRes = await api.get(`/users/${targetId}`);
-      roomTitle.value = `${userRes.data.name} 님과의 대화`;
-    } else {
-      roomTitle.value = "1:1 대화";
+if (!roomInfo.isDM) {
+  // ⭐ 단체 채팅 → 숙소 이름 가져오기
+  if (accId) {
+    try {
+      const accRes = await api.get(`/accommodations/${accId}`);
+      roomTitle.value = accRes.data?.accommodation?.name || "숙소 채팅방";
+    } catch (e) {
+      console.error("숙소 이름 불러오기 실패:", e);
+      roomTitle.value = "숙소 채팅방";
     }
   } else {
-    // 단체 채팅 → 숙소 이름 가져오기
-    const accRes = await api.get(`/accommodations/${roomInfo.accommodationId}`);
-    roomTitle.value = accRes.data.name;
+    console.warn("⚠ accommodationId 없음 → 단체방인데 숙소 ID 없음");
+    roomTitle.value = "단체 채팅방";
   }
+
+} else {
+  // ⭐ DM 채팅
+  const targetId = roomInfo.participants.find(id => String(id) !== String(currentUserId));
+
+  if (targetId) {
+    const userRes = await api.get(`/users/${targetId}`);
+    roomTitle.value = `${userRes.data.name} 님과의 대화`;
+  } else {
+    roomTitle.value = "1:1 대화";
+  }
+}
 
   /* ======================================================
      2) 이전 메시지 로드

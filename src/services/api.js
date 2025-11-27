@@ -14,39 +14,26 @@ const api = axios.create({
    1) 요청 시 Access Token 자동 첨부
 ====================================================== */
 
-// 인증이 필요한 API 경로
-const AUTH_URLS = [
-  "/auth/session",
-  "/auth/refresh",
-  "/me",
-  "/favorites",
-  "/favorite",
-  "/reservations",
-  "/reservation",
-  "/mypage",
-  "/chat",
-  "/reserve",
-  "/users",
-  "/accommodations",
-  "/reviews"
+const noAuthURLs = [
+  "/login",
+  "/auth/login",
+  "/register",
+  "/auth/register",
+  "/auth/email/send",
+  "/auth/email/verify",
+  "/auth/refresh"
 ];
 
-// 요청 인터셉터
 api.interceptors.request.use((config) => {
   const accessToken = localStorage.getItem("accessToken");
 
-  // 로그인/회원가입 요청에 Authorization 제외
-  if (
-    config.url.includes("/login") ||
-    config.url.includes("/auth/login") ||
-    config.url.includes("/register") ||
-    config.url.includes("/auth/register")
-  ) {
+  // 인증이 필요 없는 API → 토큰 제외
+  if (noAuthURLs.some(url => config.url.includes(url))) {
     return config;
   }
 
-  // 인증 필요한 요청에 AccessToken 추가
-  if (accessToken && AUTH_URLS.some((url) => config.url.startsWith(url))) {
+  // 인증 필요한 API만 AccessToken 추가
+  if (accessToken) {
     config.headers.Authorization = `Bearer ${accessToken}`;
   }
 

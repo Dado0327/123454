@@ -117,7 +117,7 @@
           :key="rev.review_id"
           class="p-4 border rounded-xl bg-white shadow-sm"
         >
-          <!-- ⭐ 닉네임 + 기본 이름 -->
+          <!-- 닉네임 + 기본 이름 -->
           <p class="font-medium text-lg">
             {{ rev.nickname || rev.user_name || "익명 사용자" }}
           </p>
@@ -176,7 +176,7 @@
         </div>
       </div>
 
-      <!-- ⭐ 더보기 버튼 -->
+      <!-- 더보기 버튼 -->
       <div class="text-center mt-6" v-if="visibleCount < allReviews.length">
         <button
           class="btn-outline px-6 py-2 rounded-xl"
@@ -220,16 +220,16 @@ const rating = ref(0);
 
 const currentUserEmail = localStorage.getItem("userEmail");
 
-/* ⭐ 전체 리뷰 + 화면 표시 리뷰 */
+/* 전체 리뷰 + 화면 표시 리뷰 */
 const allReviews = ref([]);
 const visibleReviews = ref([]);
 const visibleCount = ref(5);
 
-/* ⭐ 수정 관련 */
+/* 수정 관련 */
 const editTarget = ref(null);
 const editText = ref("");
 
-/* ⭐ 평균 평점 계산 */
+/* 평균 평점 계산 */
 const avgRating = computed(() => {
   if (allReviews.value.length === 0) return 0;
   const total = allReviews.value.reduce((sum, r) => sum + r.rating, 0);
@@ -336,8 +336,12 @@ async function toggleFavorite() {
   if (isFavorite.value) {
     await removeFavorite(favoriteId.value);
     isFavorite.value = false;
+    favoriteId.value = null;
   } else {
-    await addFavorite(accommodation.value.accommodation_id);
+    const res = await addFavorite(accommodation.value.accommodation_id);
+    
+    favoriteId.value = res.favorite_id;
+    
     isFavorite.value = true;
   }
 }

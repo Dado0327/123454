@@ -83,7 +83,7 @@
         />
       </div>
 
-      <!-- ⭐ 닉네임 추가 -->
+      <!-- 닉네임 추가 -->
       <div>
         <label class="font-semibold">닉네임 (선택)</label>
         <input
@@ -130,7 +130,7 @@ const router = useRouter()
 const email = ref('')
 const password = ref('')
 const name = ref('')
-const nickname = ref('')  // ⭐ 닉네임 추가됨
+const nickname = ref('') 
 const phone = ref('')
 
 const code = ref('')
@@ -213,9 +213,9 @@ const submit = async () => {
     return alert('이메일 인증이 필요합니다.')
 
   try {
-    isSubmitting.value = true
+    isSubmitting.value = true 
 
-    await api.post('/register', {
+    await api.post('/auth/register', {
       email: email.value,
       password: password.value,
       name: name.value,

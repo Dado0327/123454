@@ -83,10 +83,23 @@ const submit = async () => {
       refreshToken,
       userId,
       name,
-      email: userEmail
+      email: userEmail,
+      nickname
     } = res.data
 
-    // ⭐ Pinia 스토어에 로그인 상태 저장
+    // ⭐ user 객체로 통합 저장
+    const userData = {
+      userId,
+      userEmail,
+      name,
+      nickname
+    }
+
+    localStorage.setItem("user", JSON.stringify(userData))
+    localStorage.setItem("accessToken", accessToken)
+    localStorage.setItem("refreshToken", refreshToken)
+
+    // Pinia에도 저장
     auth.login({
       accessToken,
       refreshToken,
@@ -94,10 +107,6 @@ const submit = async () => {
       name,
       userEmail
     })
-
-    localStorage.setItem("userId", String(userId))
-    localStorage.setItem("userEmail", userEmail)
-    localStorage.setItem("accessToken", accessToken)
 
     alert('로그인 성공!')
     router.push('/')
@@ -107,6 +116,7 @@ const submit = async () => {
     alert(err.response?.data?.message || '로그인 실패!')
   }
 }
+
 
 // 🔥 회원가입 페이지로 이동
 function goRegister() {

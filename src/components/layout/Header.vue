@@ -23,15 +23,6 @@
           숙소찾기
         </router-link>
 
-        <!-- 로그인 시에만 -->
-        <router-link
-          v-if="auth.isLoggedIn"
-          to="/chat"
-          class="btn-outline"
-        >
-          채팅
-        </router-link>
-
         <router-link
           v-if="auth.isLoggedIn"
           to="/mypage"

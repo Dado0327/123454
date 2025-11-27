@@ -1,0 +1,13 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+
+/* 공용 유틸리티 */
+:root { color-scheme: light; }
+body { @apply bg-white text-gray-900; }
+.container { @apply mx-auto px-4 sm:px-6 lg:px-8; }
+.btn { @apply inline-flex items-center justify-center rounded-2xl px-4 py-2 font-medium shadow-soft hover:shadow-md transition; }
+.btn-primary { @apply btn bg-brand-600 text-white hover:bg-brand-700; }
+.btn-outline { @apply btn border border-gray-300 bg-white hover:bg-gray-50; }
+.card { @apply rounded-2xl border border-gray-100 shadow-soft bg-white; }
